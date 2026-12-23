@@ -34,6 +34,24 @@ answer their author meant at width 256 and a wrong one at width 128.
 
 ## Results
 
+**All four rules hold, on the third attempt.** Attempt 1 stopped during setup, attempt 2
+failed rule 4, attempt 3 passed with Mesa's shader cache turned off.
+
+### Run 3: passed
+
+[Run 51321153229](https://github.com/Csabesz1130/webgpu-driver-check/actions/runs/51321153229),
+raw outputs in `evidence/run-3/`. Mesa 25.2.8-0ubuntu0.24.04.5, LLVM 20.1.2, webgpu 0.6.2.
+
+- Subgroup sizes 4 and 8 read back, and also counted without reading `subgroup_size`.
+- Portable shaders: 80 of 80 runs gave the expected output.
+- Both hard-coded shaders gave the intended answer at width 256 and a different one at 128.
+
+**If you copy this setup, set `MESA_SHADER_CACHE_DISABLE=true`** or use one cache directory
+per width. Otherwise the second width can silently reuse code compiled for the first. Rules 1
+to 3 all passed in that state; only the deliberately wrong shaders exposed it. This was seen
+with the Ubuntu package above. Mesa's main branch, read on 2026-12-23, already hashes the
+vector width into its cache key.
+
 ### Run 2 (first complete run): FAILED rule 4
 
 [Run 51320565365](https://github.com/Csabesz1130/webgpu-driver-check/actions/runs/51320565365),
