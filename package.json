@@ -1,0 +1,7 @@
+{
+  "name": "webgpu-driver-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": { "webgpu": "0.6.2" }
+}
