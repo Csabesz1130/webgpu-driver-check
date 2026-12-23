@@ -1,4 +1,2 @@
 node_modules/
-mesa/
-mesa.tar.xz
-icd.json
+results/

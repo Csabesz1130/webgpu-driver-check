@@ -26,6 +26,12 @@ If that fails too, the answer is no.
 Also written before the first run: rules 1 to 4 all hold; the hard-coded shaders give the
 answer their author meant at width 256 and a wrong one at width 128.
 
+## Setup changes
+
+- 2026-12-23: the first run stopped before any shader ran, because the prebuilt Mesa build
+  needs an LLVM version the runner does not have. Switched to Ubuntu's own Mesa package.
+  The shaders, pass rules and predictions did not change.
+
 ## Results
 
 Not run yet.
