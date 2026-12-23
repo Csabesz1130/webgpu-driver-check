@@ -58,6 +58,11 @@ A diagnostic shader now counts lanes with `subgroupAdd(1u)`, without naming `sub
 
 Any other pattern means the hypothesis is wrong.
 
+Outcome: all four arms came out as predicted
+([run 51320879300](https://github.com/Csabesz1130/webgpu-driver-check/actions/runs/51320879300),
+raw outputs in `evidence/diagnosis/`). The main check now sets `MESA_SHADER_CACHE_DISABLE=true`.
+The rules, shaders and expected outputs are unchanged.
+
 ## Limits
 
 This says nothing about real GPUs, floating point, subgroup sizes above 8, or subgroup

@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 20
     env:
       WEBGPU_VERSION: 0.6.2
+      # Mesa's shader cache ignores LP_NATIVE_VECTOR_WIDTH; see README.md.
+      MESA_SHADER_CACHE_DISABLE: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

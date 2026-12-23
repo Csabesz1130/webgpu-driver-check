@@ -1,0 +1,33 @@
+{
+  "pass": false,
+  "rules": [
+    {
+      "name": "1. subgroups exposed at both widths",
+      "pass": true,
+      "detail": "128: true, 256: true"
+    },
+    {
+      "name": "2. shaders read back sizes 4 and 8",
+      "pass": true,
+      "detail": "{\"128\":[4],\"256\":[8]}"
+    },
+    {
+      "name": "3. portable shaders give the expected output in 80 of 80 runs",
+      "pass": true,
+      "detail": "80 of 80"
+    },
+    {
+      "name": "4. both hard-coded shaders differ between the two widths",
+      "pass": false,
+      "detail": "[{\"name\":\"09-assumes-size-8-row-sum\",\"differ\":false,\"intendedAt8\":false,\"intendedAt4\":false},{\"name\":\"10-assumes-size-8-lane-index\",\"differ\":false,\"intendedAt8\":false,\"intendedAt4\":false}]"
+    }
+  ],
+  "counted": {
+    "128": [
+      4
+    ],
+    "256": [
+      4
+    ]
+  }
+}
