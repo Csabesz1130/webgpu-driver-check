@@ -42,6 +42,18 @@ fn main(@builtin(global_invocation_id) id: vec3u, @builtin(subgroup_size) size: 
 }`,
 };
 
+// Diagnostic, not one of the ten: measures the subgroup size actually used, by
+// counting lanes, without mentioning the subgroup_size builtin.
+export const counted = {
+  name: 'counted-size',
+  code: `enable subgroups;
+${io}
+@compute @workgroup_size(${WG})
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  out[id.x] = subgroupAdd(1u) + (input[0] & 0u);
+}`,
+};
+
 export const shaders = [
   {
     name: '01-wrapping-arithmetic', portable: true,

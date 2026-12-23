@@ -2,7 +2,7 @@
 // every raw output to results/<width>.json. It judges nothing; see check.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { create, globals } from 'webgpu';
-import { GROUPS, MARKER, N, input, probe, shaders } from './shaders.mjs';
+import { GROUPS, MARKER, N, counted, input, probe, shaders } from './shaders.mjs';
 
 Object.assign(globalThis, globals);
 const width = Number(process.env.LP_NATIVE_VECTOR_WIDTH);
@@ -60,10 +60,11 @@ const record = {
     hasSubgroups: adapter.features.has('subgroups'),
   },
   versions: { node: process.version, webgpu: process.env.WEBGPU_VERSION, mesa: process.env.MESA_VERSION },
+  cache: { disabled: process.env.MESA_SHADER_CACHE_DISABLE ?? null, dir: process.env.MESA_SHADER_CACHE_DIR ?? null },
   run: { id: process.env.GITHUB_RUN_ID, commit: process.env.GITHUB_SHA },
   shaders: {},
 };
-for (const s of [probe, ...shaders]) {
+for (const s of [probe, counted, ...shaders]) {
   record.shaders[s.name] = [];
   for (let r = 0; r < REPEATS; r++) {
     try { record.shaders[s.name].push(await runOnce(s)); }

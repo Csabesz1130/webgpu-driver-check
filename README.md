@@ -34,7 +34,29 @@ answer their author meant at width 256 and a wrong one at width 128.
 
 ## Results
 
-Not run yet.
+### Run 2 (first complete run): FAILED rule 4
+
+[Run 51320565365](https://github.com/Csabesz1130/webgpu-driver-check/actions/runs/51320565365),
+raw outputs in `evidence/run-2-rule-4-failed/`. Rules 1 to 3 held. Rule 4 did not: both
+hard-coded shaders gave the size-4 answer at width 256 as well.
+
+The probe, which reads `subgroup_size`, did get 8 lanes at width 256. The hard-coded shaders
+do not read it. Hypothesis: Mesa's on-disk shader cache reused code compiled in the width-128
+step, because its key does not include the width. If so, the width-256 passes of the portable
+subgroup shaders in rule 3 were really size-4 runs too.
+
+### Diagnosis (`diagnose.yml`), predictions written before it ran
+
+A diagnostic shader now counts lanes with `subgroupAdd(1u)`, without naming `subgroup_size`.
+
+| Arm | Order | Cache | Predicted counted size at 128 / 256 | Predicted rule 4 |
+|---|---|---|---|---|
+| A | 128, 256 | shared | 4 / 4 | fail |
+| B | 256, 128 | shared | 8 / 8 | fail |
+| C | 128, 256 | disabled | 4 / 8 | pass |
+| D | 128, 256 | one directory per width | 4 / 8 | pass |
+
+Any other pattern means the hypothesis is wrong.
 
 ## Limits
 

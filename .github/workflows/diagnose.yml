@@ -1,0 +1,53 @@
+name: diagnose
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnose.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arm: A, first: '128', second: '256', cache: shared }
+          - { arm: B, first: '256', second: '128', cache: shared }
+          - { arm: C, first: '128', second: '256', cache: disabled }
+          - { arm: D, first: '128', second: '256', cache: separate }
+    env:
+      WEBGPU_VERSION: 0.6.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install lavapipe (Ubuntu's Mesa package)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers libvulkan1
+          icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          echo "MESA_VERSION=$(dpkg-query -W -f '${Version}' mesa-vulkan-drivers)" >> "$GITHUB_ENV"
+          lscpu | grep -E 'Model name|^Flags' | grep -oE 'Model name.*|avx2|avx512f' | sort -u
+      - run: npm install --no-audit --no-fund
+      - name: Run both widths
+        run: |
+          for w in ${{ matrix.first }} ${{ matrix.second }}; do
+            case ${{ matrix.cache }} in
+              disabled) export MESA_SHADER_CACHE_DISABLE=true ;;
+              separate) export MESA_SHADER_CACHE_DIR="$RUNNER_TEMP/cache-$w" ;;
+            esac
+            LP_NATIVE_VECTOR_WIDTH=$w node run.mjs > /dev/null
+          done
+      - name: Report (a failed rule is a result here, not an error)
+        run: node check.mjs || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: results-${{ matrix.arm }}
+          path: results/
+          if-no-files-found: ignore

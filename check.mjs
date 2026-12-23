@@ -39,7 +39,11 @@ const hard = shaders.filter((x) => !x.portable).map((s) => {
 });
 rule('4. both hard-coded shaders differ between the two widths', hard.length === 2 && hard.every((h) => h.differ), JSON.stringify(hard));
 
-const verdict = { pass: rules.every((r) => r.pass), rules };
+// Reported, not a rule: the size each width really used when the shader does not ask for it.
+const counted = Object.fromEntries(WIDTHS.map((w) => [w, [...new Set((runs[w].shaders['counted-size'] ?? []).flatMap((r) => r.output ?? ['error']))]]));
+console.log('counted subgroup size (diagnostic):', JSON.stringify(counted));
+
+const verdict = { pass: rules.every((r) => r.pass), rules, counted };
 writeFileSync('results/verdict.json', JSON.stringify(verdict, null, 2) + '\n');
 for (const r of rules) console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}\n      ${r.detail}`);
 console.log(verdict.pass ? '\nALL RULES HOLD' : '\nAT LEAST ONE RULE FAILED');
